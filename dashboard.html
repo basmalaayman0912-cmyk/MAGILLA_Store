@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MAGILLA — لوحة التحكم</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --red:#c0392b;--red2:#e74c3c;--ink:#1a1a2e;--gray:#888;
+  --off:#f8f7f5;--line:#ece9e4;--green:#27ae60;--orange:#e67e22;--blue:#2980b9;
+  --sidebar:220px;
+}
+body{font-family:'Tajawal',sans-serif;background:#f0f2f5;color:var(--ink);min-height:100vh;}
+
+/* ── LOGIN ── */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(135deg,var(--ink),#2d1b69);display:flex;align-items:center;justify-content:center;z-index:9999;}
+.login-box{background:white;border-radius:24px;padding:48px 40px;width:360px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,0.3);}
+.login-logo{font-family:'Playfair Display',serif;font-style:italic;font-size:2.4rem;color:var(--red);margin-bottom:8px;}
+.login-sub{color:var(--gray);font-size:.85rem;margin-bottom:32px;}
+.login-input{width:100%;padding:14px 18px;border:2px solid var(--line);border-radius:12px;font-family:'Tajawal',sans-serif;font-size:1rem;margin-bottom:14px;outline:none;transition:.2s;}
+.login-input:focus{border-color:var(--red);}
+.login-btn{width:100%;padding:15px;background:var(--red);color:white;border:none;border-radius:12px;font-family:'Tajawal',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:.2s;}
+.login-btn:hover{background:var(--red2);}
+.login-err{color:var(--red);font-size:.82rem;margin-top:8px;display:none;}
+
+/* ── LAYOUT ── */
+#app{display:none;min-height:100vh;}
+.sidebar{position:fixed;right:0;top:0;bottom:0;width:var(--sidebar);background:var(--ink);padding:0;z-index:100;display:flex;flex-direction:column;}
+.sb-logo{padding:28px 24px 20px;font-family:'Playfair Display',serif;font-style:italic;font-size:1.5rem;color:var(--red);border-bottom:1px solid rgba(255,255,255,0.08);}
+.sb-logo span{display:block;font-family:'Tajawal',sans-serif;font-style:normal;font-size:.72rem;color:rgba(255,255,255,0.4);font-weight:400;margin-top:2px;}
+.sb-nav{flex:1;padding:16px 0;}
+.sb-item{display:flex;align-items:center;gap:12px;padding:13px 24px;color:rgba(255,255,255,0.6);cursor:pointer;transition:.2s;font-size:.9rem;font-weight:500;border-right:3px solid transparent;}
+.sb-item:hover{color:white;background:rgba(255,255,255,0.05);}
+.sb-item.active{color:white;background:rgba(192,57,43,0.2);border-right-color:var(--red);}
+.sb-item .icon{font-size:1.1rem;width:22px;text-align:center;}
+.sb-footer{padding:20px 24px;border-top:1px solid rgba(255,255,255,0.08);}
+.sb-logout{color:rgba(255,255,255,0.4);font-size:.8rem;cursor:pointer;}
+.sb-logout:hover{color:white;}
+
+.main{margin-right:var(--sidebar);padding:32px;min-height:100vh;}
+.page{display:none;}
+.page.active{display:block;}
+.page-title{font-size:1.5rem;font-weight:800;margin-bottom:6px;}
+.page-sub{color:var(--gray);font-size:.85rem;margin-bottom:28px;}
+
+/* ── STAT CARDS ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:32px;}
+.stat-card{background:white;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.stat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px;}
+.stat-val{font-size:1.9rem;font-weight:900;margin-bottom:4px;}
+.stat-lbl{font-size:.78rem;color:var(--gray);}
+.stat-trend{font-size:.75rem;margin-top:8px;font-weight:600;}
+.trend-up{color:var(--green);}
+.trend-dn{color:var(--red);}
+
+/* ── ORDERS TABLE ── */
+.card{background:white;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,0.05);overflow:hidden;margin-bottom:24px;}
+.card-head{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);}
+.card-title{font-weight:800;font-size:1rem;}
+.filter-tabs{display:flex;gap:8px;}
+.ftab{padding:6px 14px;border-radius:20px;font-size:.78rem;font-weight:700;cursor:pointer;border:none;background:var(--off);color:var(--gray);transition:.2s;}
+.ftab.on{background:var(--red);color:white;}
+table{width:100%;border-collapse:collapse;}
+th{padding:12px 16px;text-align:right;font-size:.78rem;color:var(--gray);font-weight:700;background:#fafafa;border-bottom:1px solid var(--line);}
+td{padding:14px 16px;font-size:.85rem;border-bottom:1px solid var(--line);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fdfcfc;}
+.badge{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-new{background:#fdecea;color:var(--red);}
+.badge-prep{background:#fef3cd;color:#856404;}
+.badge-ship{background:#d1ecf1;color:#0c5460;}
+.badge-done{background:#d4edda;color:#155724;}
+.badge-cancel{background:#f5f5f5;color:#666;}
+.action-btn{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:white;font-size:.75rem;cursor:pointer;font-family:'Tajawal',sans-serif;transition:.2s;}
+.action-btn:hover{background:var(--red);color:white;border-color:var(--red);}
+.order-items{color:var(--gray);font-size:.78rem;margin-top:2px;}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap;}
+.search-box{flex:1;min-width:200px;padding:10px 16px;border:1.5px solid var(--line);border-radius:10px;font-family:'Tajawal',sans-serif;font-size:.88rem;outline:none;}
+.search-box:focus{border-color:var(--red);}
+.btn{padding:10px 20px;border-radius:10px;border:none;font-family:'Tajawal',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-red{background:var(--red);color:white;}
+.btn-red:hover{background:var(--red2);}
+.btn-out{background:white;color:var(--ink);border:1.5px solid var(--line);}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+
+/* ── PRODUCTS ── */
+.prod-grid-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;}
+.prod-card-admin{background:white;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.pca-img{height:180px;background:linear-gradient(135deg,#fdecea,#fff);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;}
+.pca-body{padding:16px;}
+.pca-name{font-weight:700;font-size:.92rem;margin-bottom:4px;}
+.pca-cat{font-size:.75rem;color:var(--gray);margin-bottom:8px;}
+.pca-price{color:var(--red);font-weight:800;font-size:1rem;margin-bottom:12px;}
+.pca-actions{display:flex;gap:8px;}
+.pca-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(--line);background:white;font-size:.75rem;cursor:pointer;font-family:'Tajawal',sans-serif;text-align:center;}
+.pca-btn.del{border-color:#fdecea;color:var(--red);}
+.pca-btn.del:hover{background:var(--red);color:white;}
+.pca-btn.edit:hover{background:var(--ink);color:white;border-color:var(--ink);}
+
+/* ── MODAL ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-bg.open{display:flex;}
+.modal-c{background:white;border-radius:20px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:32px;}
+.modal-c h3{font-size:1.1rem;font-weight:800;margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.82rem;font-weight:700;margin-bottom:6px;color:var(--ink);}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;font-family:'Tajawal',sans-serif;font-size:.9rem;outline:none;}
+.field input:focus,.field select:focus{border-color:var(--red);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.modal-actions{display:flex;gap:12px;margin-top:24px;}
+
+/* ── ANALYTICS ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.chart-card{background:white;border-radius:16px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.chart-title{font-weight:800;font-size:.95rem;margin-bottom:20px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:140px;}
+.bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.bar{width:100%;border-radius:6px 6px 0 0;transition:height .5s;}
+.bar-lbl{font-size:.65rem;color:var(--gray);text-align:center;}
+.bar-val{font-size:.68rem;font-weight:700;color:var(--ink);}
+.ga-setup{background:white;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,0.05);}
+.ga-title{font-weight:800;font-size:1rem;margin-bottom:8px;}
+.ga-sub{color:var(--gray);font-size:.85rem;margin-bottom:20px;line-height:1.7;}
+.ga-step{display:flex;gap:14px;margin-bottom:16px;align-items:flex-start;}
+.ga-num{width:30px;height:30px;border-radius:50%;background:var(--red);color:white;font-weight:800;font-size:.82rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.ga-text{font-size:.85rem;line-height:1.7;}
+.ga-text a{color:var(--red);font-weight:700;}
+.ga-text code{background:#f5f5f5;padding:2px 8px;border-radius:6px;font-size:.8rem;}
+.ga-warning{background:#fdecea;border-radius:12px;padding:14px 18px;font-size:.82rem;color:var(--red);margin-top:16px;line-height:1.7;}
+
+/* ── ORDER DETAIL ── */
+.detail-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:.88rem;}
+.detail-row:last-child{border-bottom:none;}
+.detail-lbl{color:var(--gray);}
+.detail-val{font-weight:600;}
+.status-select{padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;font-family:'Tajawal',sans-serif;font-size:.82rem;cursor:pointer;}
+
+/* ── EMPTY ── */
+.empty-state{text-align:center;padding:60px 20px;color:var(--gray);}
+.empty-state .ei{font-size:3rem;margin-bottom:16px;}
+.empty-state p{font-size:.9rem;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .stats-grid{grid-template-columns:1fr 1fr;}
+  .analytics-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  .sidebar{width:60px;}
+  .sb-logo,.sb-item span,.sb-footer{display:none;}
+  .sb-item{justify-content:center;padding:16px;}
+  .main{margin-right:60px;padding:16px;}
+  .stats-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">MAGILLA</div>
+    <div class="login-sub">لوحة تحكم المتجر</div>
+    <input class="login-input" type="text" id="loginUser" placeholder="اسم المستخدم" value="">
+    <input class="login-input" type="password" id="loginPass" placeholder="كلمة المرور" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">دخول</button>
+    <div class="login-err" id="loginErr">اسم المستخدم أو كلمة المرور غلط</div>
+    <div style="margin-top:16px;font-size:.72rem;color:#aaa;">admin / magilla2024</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-logo">MAGILLA <span>لوحة التحكم</span></div>
+    <nav class="sb-nav">
+      <div class="sb-item active" onclick="goPage('overview')"><span class="icon">📊</span><span>الرئيسية</span></div>
+      <div class="sb-item" onclick="goPage('orders')"><span class="icon">📦</span><span>الطلبات</span><span id="newOrdersBadge" style="display:none;background:var(--red);color:white;border-radius:20px;padding:1px 8px;font-size:.65rem;margin-right:auto;"></span></div>
+      <div class="sb-item" onclick="goPage('products')"><span class="icon">👗</span><span>المنتجات</span></div>
+      <div class="sb-item" onclick="goPage('analytics')"><span class="icon">📈</span><span>الزوار والتحليلات</span></div>
+    </nav>
+    <div class="sb-footer">
+      <div class="sb-logout" onclick="logout()">🚪 خروج</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- OVERVIEW -->
+    <div class="page active" id="page-overview">
+      <div class="page-title">أهلاً بيكي 👋</div>
+      <div class="page-sub" id="overviewDate"></div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fdecea;">📦</div>
+          <div class="stat-val" id="st-total">0</div>
+          <div class="stat-lbl">إجمالي الطلبات</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d4edda;">💰</div>
+          <div class="stat-val" id="st-revenue">0</div>
+          <div class="stat-lbl">إجمالي الإيرادات (ج.م)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef3cd;">⏳</div>
+          <div class="stat-val" id="st-pending">0</div>
+          <div class="stat-lbl">طلبات جديدة تحتاج تجهيز</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#d1ecf1;">✅</div>
+          <div class="stat-val" id="st-done">0</div>
+          <div class="stat-lbl">طلبات مكتملة</div>
+        </div>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">آخر الطلبات</div>
+          <button class="btn btn-out" onclick="goPage('orders')" style="font-size:.8rem;padding:7px 14px;">عرض الكل</button>
+        </div>
+        <table id="recentTable">
+          <thead><tr><th>#</th><th>العميل</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="page" id="page-orders">
+      <div class="page-title">إدارة الطلبات</div>
+      <div class="page-sub">كل الأوردرات اللي وصلت من الموقع</div>
+      <div class="toolbar">
+        <input class="search-box" id="orderSearch" placeholder="🔍 ابحثي بالاسم أو التليفون..." oninput="renderOrders()">
+        <select class="search-box" id="statusFilter" style="flex:0;width:160px;" onchange="renderOrders()">
+          <option value="">كل الحالات</option>
+          <option value="جديد">جديد</option>
+          <option value="جاري التجهيز">جاري التجهيز</option>
+          <option value="تم الشحن">تم الشحن</option>
+          <option value="تم التسليم">تم التسليم</option>
+          <option value="ملغي">ملغي</option>
+        </select>
+        <button class="btn btn-out" onclick="exportOrders()">📥 تصدير Excel</button>
+        <button class="btn btn-out" onclick="clearOrders()" style="color:var(--red);">🗑️ مسح الكل</button>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th>#</th><th>العميل</th><th>الموبايل</th><th>المنتجات</th><th>المحافظة</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="page" id="page-products">
+      <div class="page-title">إدارة المنتجات</div>
+      <div class="page-sub">أضيفي وعدّلي المنتجات — التغييرات بتظهر في الموقع فوراً</div>
+      <div class="toolbar">
+        <input class="search-box" id="prodSearch" placeholder="🔍 ابحثي عن منتج..." oninput="renderProducts()">
+        <button class="btn btn-red" onclick="openAddProduct()">+ إضافة منتج جديد</button>
+      </div>
+      <div class="prod-grid-admin" id="prodGrid"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page" id="page-analytics">
+      <div class="page-title">الزوار والتحليلات</div>
+      <div class="page-sub">إحصائيات الأوردرات + دليل ربط Google Analytics</div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">الطلبات — آخر 7 أيام</div>
+          <div class="bar-chart" id="ordersChart"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">الإيرادات — آخر 7 أيام (ج.م)</div>
+          <div class="bar-chart" id="revenueChart"></div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">أكتر الأقسام مبيعاً</div>
+          <div id="catChart" style="margin-top:8px;"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">أكتر المحافظات طلبات</div>
+          <div id="govChart" style="margin-top:8px;"></div>
+        </div>
+      </div>
+      <div class="ga-setup">
+        <div class="ga-title">🌍 ربط Google Analytics — تعرفي مين بيزور موقعك</div>
+        <div class="ga-sub">Google Analytics مجاني 100% وبيديكي كل تفاصيل الزيارات: عدد الزوار، من فين، أي صفحة بيزوروها أكتر، وكتير.</div>
+        <div class="ga-step"><div class="ga-num">١</div><div class="ga-text">روحي على <a href="https://analytics.google.com" target="_blank">analytics.google.com</a> وسجّلي بحساب Google بتاعك</div></div>
+        <div class="ga-step"><div class="ga-num">٢</div><div class="ga-text">اعملي "Property" جديد، اختاري <strong>GA4</strong>، واكتبي اسم موقعك MAGILLA</div></div>
+        <div class="ga-step"><div class="ga-num">٣</div><div class="ga-text">هيديكي <strong>Measurement ID</strong> شكله <code>G-XXXXXXXXXX</code> — انسخيه</div></div>
+        <div class="ga-step"><div class="ga-num">٤</div><div class="ga-text">افتحي ملف الموقع <code>magilla_premium_website_checkout_fixed.html</code>، دوّري على السطر اللي فيه <code>GA_MEASUREMENT_ID</code> (موجود بالفعل في الكود) واستبدليه بالـ ID بتاعك</div></div>
+        <div class="ga-step"><div class="ga-num">٥</div><div class="ga-text">ارفعي الملف على الاستضافة — والإحصائيات هتبدأ تظهر في Google Analytics خلال ٢٤ ساعة ✅</div></div>
+        <div class="ga-warning">⚠️ ملاحظة: Google Analytics بيشتغل بس لما الموقع يكون على استضافة حقيقية (مش فتح الملف مباشرة من الجهاز)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER DETAIL MODAL -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal-c">
+    <h3>تفاصيل الطلب</h3>
+    <div id="orderDetailContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="closeModal()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD/EDIT PRODUCT MODAL -->
+<div class="modal-bg" id="prodModal">
+  <div class="modal-c">
+    <h3 id="prodModalTitle">إضافة منتج جديد</h3>
+    <div class="field"><label>اسم المنتج</label><input id="pName" placeholder="مثال: بليزر كلاسيك أبيض"></div>
+    <div class="field-row">
+      <div class="field"><label>السعر (ج.م)</label><input id="pPrice" type="number" placeholder="350"></div>
+      <div class="field"><label>القسم</label>
+        <select id="pCat">
+          <option>Skirts</option><option>Trousers / Pants</option><option>Blouses</option>
+          <option>Tops</option><option>Blazers</option><option>T-Shirts</option>
+          <option>Suits</option><option>Dresses</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>الإيموجي (للعرض المؤقت قبل الصور)</label><input id="pEmoji" placeholder="👗"></div>
+    <div class="field"><label>بادج (اختياري)</label>
+      <select id="pBadge"><option value="">بدون</option><option>جديد</option><option>الأكثر طلباً</option><option>حصري</option><option>خصم</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-red" onclick="saveProduct()">حفظ المنتج</button>
+      <button class="btn btn-out" onclick="closeModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══ CREDENTIALS (غيّريهم لما تعمليه live) ═══ */
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'magilla2024';
+
+/* ═══ AUTH ═══ */
+function doLogin(){
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  if(u===ADMIN_USER && p===ADMIN_PASS){
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    initDashboard();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function logout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginPass').value='';
+}
+
+/* ═══ NAV ═══ */
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  const navItems = document.querySelectorAll('.sb-item');
+  const pages = ['overview','orders','products','analytics'];
+  navItems[pages.indexOf(id)].classList.add('active');
+  if(id==='orders') renderOrders();
+  if(id==='products') renderProducts();
+  if(id==='analytics') renderCharts();
+}
+
+/* ═══ DATA ═══ */
+function getOrders(){
+  try{ return JSON.parse(localStorage.getItem('magilla_orders')||'[]'); }catch(e){ return []; }
+}
+function saveOrders(orders){
+  localStorage.setItem('magilla_orders', JSON.stringify(orders));
+}
+function getProducts(){
+  const stored = localStorage.getItem('magilla_products_admin');
+  if(stored) return JSON.parse(stored);
+  // Default products (same as site)
+  return [
+    {id:1,n:'جيب جينز عصري',cat:'Skirts',p:280,e:'👗',b:'الأكثر طلباً'},
+    {id:2,n:'تنورة ميدي بلانش',cat:'Skirts',p:320,e:'💃',b:'جديد'},
+    {id:3,n:'بنطلون كارجو',cat:'Trousers / Pants',p:350,e:'👖',b:null},
+    {id:4,n:'بنطلون قماش واسع',cat:'Trousers / Pants',p:290,e:'✨',b:'جديد'},
+    {id:5,n:'بلوزة أوف شولدر',cat:'Blouses',p:260,e:'🌸',b:null},
+    {id:6,n:'بلوزة فانيلا هايك',cat:'Blouses',p:220,e:'🤍',b:'الأكثر طلباً'},
+    {id:7,n:'توب ريب كلاسيك',cat:'Tops',p:180,e:'💫',b:null},
+    {id:8,n:'توب كروب لايكرا',cat:'Tops',p:160,e:'🔥',b:'جديد'},
+    {id:9,n:'بليزر كلاسيك أسود',cat:'Blazers',p:480,e:'🖤',b:'الأكثر طلباً'},
+    {id:10,n:'بليزر أوفرسايز بيج',cat:'Blazers',p:440,e:'🧥',b:null},
+    {id:11,n:'تيشرت بيزيك أبيض',cat:'T-Shirts',p:150,e:'👕',b:null},
+    {id:12,n:'تيشرت أوفرسايز',cat:'T-Shirts',p:190,e:'✨',b:'جديد'},
+    {id:13,n:'درس كيرفي أسود',cat:'Dresses',p:480,e:'👗',b:'حصري'},
+    {id:14,n:'درس سهرة أحمر',cat:'Dresses',p:520,e:'💃',b:'الأكثر طلباً'},
+    {id:15,n:'سوت بليزر وبنطلون كلاسيك',cat:'Suits',p:650,e:'🖤',b:'جديد'},
+    {id:16,n:'سوت كروب أنيق',cat:'Suits',p:580,e:'✨',b:'حصري'},
+  ];
+}
+function saveProducts(prods){ localStorage.setItem('magilla_products_admin', JSON.stringify(prods)); }
+
+/* ═══ INIT ═══ */
+function initDashboard(){
+  const now = new Date();
+  document.getElementById('overviewDate').textContent =
+    now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  refreshStats();
+}
+
+function refreshStats(){
+  const orders = getOrders();
+  const total   = orders.length;
+  const revenue = orders.filter(o=>o.status!=='ملغي').reduce((s,o)=>s+(o.grandTotal||0),0);
+  const pending = orders.filter(o=>o.status==='جديد').length;
+  const done    = orders.filter(o=>o.status==='تم التسليم').length;
+
+  document.getElementById('st-total').textContent   = total;
+  document.getElementById('st-revenue').textContent = revenue.toLocaleString('ar-EG');
+  document.getElementById('st-pending').textContent = pending;
+  document.getElementById('st-done').textContent    = done;
+
+  // Badge
+  const badge = document.getElementById('newOrdersBadge');
+  if(pending>0){ badge.textContent=pending; badge.style.display='inline'; }
+  else badge.style.display='none';
+
+  // Recent orders (last 5)
+  const tbody = document.getElementById('recentBody');
+  const recent = orders.slice(0,5);
+  tbody.innerHTML = recent.length ? recent.map(o=>`
+    <tr>
+      <td style="color:var(--gray);font-size:.78rem;">${o.id}</td>
+      <td><strong>${o.name}</strong></td>
+      <td><div style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(o.items||[]).map(i=>i.name).join('، ')}</div></td>
+      <td style="color:var(--red);font-weight:700;">${(o.grandTotal||0).toLocaleString()} ج.م</td>
+      <td>${statusBadge(o.status)}</td>
+      <td style="color:var(--gray);font-size:.78rem;">${formatDate(o.date)}</td>
+    </tr>`).join('') :
+    '<tr><td colspan="6"><div class="empty-state"><div class="ei">📭</div><p>مفيش طلبات لسه</p></div></td></tr>';
+}
+
+/* ═══ ORDERS ═══ */
+function renderOrders(){
+  const orders = getOrders();
+  const q = (document.getElementById('orderSearch').value||'').toLowerCase();
+  const sf = (document.getElementById('statusFilter').value||'');
+  const filtered = orders.filter(o=>{
+    const matchQ = !q || o.name.toLowerCase().includes(q) || (o.phone||'').includes(q);
+    const matchS = !sf || o.status===sf;
+    return matchQ && matchS;
+  });
+  const tbody = document.getElementById('ordersBody');
+  tbody.innerHTML = filtered.length ? filtered.map((o,i)=>`
+    <tr>
+      <td style="color:var(--gray);font-size:.75rem;">${i+1}</td>
+      <td><strong>${o.name}</strong></td>
+      <td>${o.phone||'—'}</td>
+      <td><div style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;">${(o.items||[]).map(i=>i.name+' ×'+i.qty).join('، ')}</div></td>
+      <td style="font-size:.82rem;">${o.gov||'—'}</td>
+      <td style="color:var(--red);font-weight:700;">${(o.grandTotal||0).toLocaleString()} ج.م</td>
+      <td style="font-size:.78rem;">${o.pay||'—'}</td>
+      <td>
+        <select class="status-select" onchange="updateOrderStatus('${o.id}',this.value)">
+          ${['جديد','جاري التجهيز','تم الشحن','تم التسليم','ملغي'].map(s=>
+            `<option ${o.status===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td style="color:var(--gray);font-size:.75rem;">${formatDate(o.date)}</td>
+      <td><button class="action-btn" onclick="showOrderDetail('${o.id}')">التفاصيل</button></td>
+    </tr>`).join('') :
+    '<tr><td colspan="10"><div class="empty-state"><div class="ei">📭</div><p>مفيش طلبات مطابقة</p></div></td></tr>';
+}
+
+function updateOrderStatus(id, status){
+  const orders = getOrders();
+  const o = orders.find(x=>x.id===id);
+  if(o){ o.status=status; saveOrders(orders); refreshStats(); }
+}
+
+function showOrderDetail(id){
+  const o = getOrders().find(x=>x.id===id);
+  if(!o) return;
+  document.getElementById('orderDetailContent').innerHTML = `
+    <div class="detail-row"><span class="detail-lbl">رقم الطلب</span><span class="detail-val">${o.id}</span></div>
+    <div class="detail-row"><span class="detail-lbl">اسم العميل</span><span class="detail-val">${o.name}</span></div>
+    <div class="detail-row"><span class="detail-lbl">الموبايل</span><span class="detail-val">${o.phone}</span></div>
+    <div class="detail-row"><span class="detail-lbl">العنوان</span><span class="detail-val" style="text-align:left;max-width:260px;">${o.address}</span></div>
+    <div class="detail-row"><span class="detail-lbl">المنتجات</span><span class="detail-val">${(o.items||[]).map(i=>`${i.name} × ${i.qty} = ${(i.price*i.qty).toLocaleString()} ج.م`).join('<br>')}</span></div>
+    <div class="detail-row"><span class="detail-lbl">سعر المنتجات</span><span class="detail-val">${(o.productsTotal||0).toLocaleString()} ج.م</span></div>
+    <div class="detail-row"><span class="detail-lbl">الشحن</span><span class="detail-val">${(o.shippingFee||0).toLocaleString()} ج.م</span></div>
+    <div class="detail-row"><span class="detail-lbl" style="font-weight:800;">الإجمالي</span><span class="detail-val" style="color:var(--red);font-size:1.1rem;">${(o.grandTotal||0).toLocaleString()} ج.م</span></div>
+    <div class="detail-row"><span class="detail-lbl">طريقة الدفع</span><span class="detail-val">${o.pay}</span></div>
+    <div class="detail-row"><span class="detail-lbl">الحالة</span><span class="detail-val">${statusBadge(o.status)}</span></div>
+    <div class="detail-row"><span class="detail-lbl">التاريخ</span><span class="detail-val">${new Date(o.date).toLocaleString('ar-EG')}</span></div>
+  `;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function exportOrders(){
+  const orders = getOrders();
+  if(!orders.length){ alert('مفيش طلبات للتصدير'); return; }
+  const rows = [['#','الاسم','الموبايل','المنتجات','المحافظة','الإجمالي','الدفع','الحالة','التاريخ']];
+  orders.forEach((o,i)=>{
+    rows.push([i+1, o.name, o.phone,
+      (o.items||[]).map(x=>x.name+'×'+x.qty).join(' | '),
+      o.gov, o.grandTotal, o.pay, o.status, formatDate(o.date)]);
+  });
+  const csv = rows.map(r=>r.map(c=>'"'+(c||'').toString().replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'MAGILLA_orders_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+function clearOrders(){
+  if(!confirm('هتمسحي كل الطلبات؟ مفيش رجوع!')) return;
+  localStorage.removeItem('magilla_orders');
+  renderOrders(); refreshStats();
+}
+
+/* ═══ PRODUCTS ═══ */
+let editingProductId = null;
+function renderProducts(){
+  const prods = getProducts();
+  const q = (document.getElementById('prodSearch').value||'').toLowerCase();
+  const filtered = prods.filter(p=>!q||p.n.toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q));
+  const grid = document.getElementById('prodGrid');
+  grid.innerHTML = filtered.map(p=>`
+    <div class="prod-card-admin">
+      <div class="pca-img">${p.e||'👗'}${p.b?`<span style="position:absolute;top:10px;right:10px;background:var(--red);color:white;border-radius:20px;padding:3px 10px;font-size:.7rem;font-weight:700;">${p.b}</span>`:''}</div>
+      <div class="pca-body">
+        <div class="pca-name">${p.n}</div>
+        <div class="pca-cat">${p.cat}</div>
+        <div class="pca-price">${p.p} ج.م</div>
+        <div class="pca-actions">
+          <button class="pca-btn edit" onclick="openEditProduct(${p.id})">✏️ تعديل</button>
+          <button class="pca-btn del" onclick="deleteProduct(${p.id})">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function openAddProduct(){
+  editingProductId = null;
+  document.getElementById('prodModalTitle').textContent = 'إضافة منتج جديد';
+  ['pName','pPrice','pEmoji'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pBadge').value='';
+  document.getElementById('prodModal').classList.add('open');
+}
+
+function openEditProduct(id){
+  const p = getProducts().find(x=>x.id===id);
+  if(!p) return;
+  editingProductId = id;
+  document.getElementById('prodModalTitle').textContent = 'تعديل المنتج';
+  document.getElementById('pName').value = p.n;
+  document.getElementById('pPrice').value = p.p;
+  document.getElementById('pCat').value = p.cat;
+  document.getElementById('pEmoji').value = p.e||'';
+  document.getElementById('pBadge').value = p.b||'';
+  document.getElementById('prodModal').classList.add('open');
+}
+
+function saveProduct(){
+  const name = document.getElementById('pName').value.trim();
+  const price = parseInt(document.getElementById('pPrice').value);
+  const cat = document.getElementById('pCat').value;
+  const emoji = document.getElementById('pEmoji').value.trim()||'👗';
+  const badge = document.getElementById('pBadge').value||null;
+  if(!name||!price){ alert('اكتبي اسم المنتج والسعر'); return; }
+
+  const prods = getProducts();
+  if(editingProductId){
+    const p = prods.find(x=>x.id===editingProductId);
+    if(p){ p.n=name; p.p=price; p.cat=cat; p.e=emoji; p.b=badge; }
+  } else {
+    const newId = Math.max(0,...prods.map(p=>p.id))+1;
+    prods.push({id:newId, n:name, p:price, cat, e:emoji, b:badge});
+  }
+  saveProducts(prods);
+  closeModal();
+  renderProducts();
+}
+
+function deleteProduct(id){
+  if(!confirm('هتحذفي المنتج ده؟')) return;
+  const prods = getProducts().filter(p=>p.id!==id);
+  saveProducts(prods);
+  renderProducts();
+}
+
+/* ═══ CHARTS ═══ */
+function renderCharts(){
+  const orders = getOrders();
+  // Last 7 days
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date(); d.setDate(d.getDate()-i);
+    days.push(d.toISOString().slice(0,10));
+  }
+  const dayLabels = days.map(d=>new Date(d).toLocaleDateString('ar-EG',{weekday:'short'}));
+  const dayCounts = days.map(d=>orders.filter(o=>o.date&&o.date.slice(0,10)===d).length);
+  const dayRev    = days.map(d=>orders.filter(o=>o.date&&o.date.slice(0,10)===d&&o.status!=='ملغي').reduce((s,o)=>s+(o.grandTotal||0),0));
+
+  renderBarChart('ordersChart', dayCounts, dayLabels, '#c0392b');
+  renderBarChart('revenueChart', dayRev, dayLabels, '#27ae60');
+
+  // Categories
+  const catCount = {};
+  orders.forEach(o=>(o.items||[]).forEach(i=>{ catCount[i.cat]=(catCount[i.cat]||0)+i.qty; }));
+  renderHorizChart('catChart', catCount, '#c0392b');
+
+  // Governorates
+  const govCount = {};
+  orders.forEach(o=>{ if(o.gov) govCount[o.gov]=(govCount[o.gov]||0)+1; });
+  renderHorizChart('govChart', govCount, '#2980b9');
+}
+
+function renderBarChart(containerId, values, labels, color){
+  const max = Math.max(...values, 1);
+  const el = document.getElementById(containerId);
+  el.innerHTML = values.map((v,i)=>`
+    <div class="bar-wrap">
+      <div class="bar-val">${v||''}</div>
+      <div class="bar" style="height:${(v/max)*110}px;background:${color};opacity:${v?1:0.15};"></div>
+      <div class="bar-lbl">${labels[i]}</div>
+    </div>`).join('');
+}
+
+function renderHorizChart(containerId, dataObj, color){
+  const el = document.getElementById(containerId);
+  const sorted = Object.entries(dataObj).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const max = Math.max(...sorted.map(x=>x[1]),1);
+  if(!sorted.length){ el.innerHTML='<p style="color:var(--gray);font-size:.85rem;padding:16px 0;">مفيش بيانات لسه</p>'; return; }
+  el.innerHTML = sorted.map(([k,v])=>`
+    <div style="margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:5px;">
+        <span style="font-weight:600;">${k}</span><span style="color:var(--gray);">${v}</span>
+      </div>
+      <div style="height:8px;background:#f0f2f5;border-radius:4px;">
+        <div style="height:100%;width:${(v/max)*100}%;background:${color};border-radius:4px;"></div>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══ HELPERS ═══ */
+function statusBadge(s){
+  const map={'جديد':'badge-new','جاري التجهيز':'badge-prep','تم الشحن':'badge-ship','تم التسليم':'badge-done','ملغي':'badge-cancel'};
+  return `<span class="badge ${map[s]||'badge-new'}">${s||'جديد'}</span>`;
+}
+function formatDate(iso){
+  if(!iso) return '—';
+  return new Date(iso).toLocaleDateString('ar-EG',{day:'numeric',month:'short',year:'numeric'});
+}
+function closeModal(){
+  document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'));
+}
+
+/* ═══ Demo data (اتمسح لو فيه أوردرات حقيقية) ═══ */
+function addDemoOrders(){
+  if(getOrders().length>0) return; // فيه أوردرات حقيقية
+  const demos = [
+    {id:'ORD-DEMO1',date:new Date(Date.now()-1000*60*60*2).toISOString(),name:'نور أحمد',phone:'01012345678',address:'القاهرة - مدينة نصر - الحي السابع - شارع التسعين',gov:'القاهرة',items:[{name:'بليزر كلاسيك أسود',cat:'Blazers',qty:1,price:480},{name:'تنورة ميدي بلانش',cat:'Skirts',qty:1,price:320}],productsTotal:800,shippingFee:60,grandTotal:860,pay:'الدفع عند الاستلام',status:'جديد'},
+    {id:'ORD-DEMO2',date:new Date(Date.now()-1000*60*60*26).toISOString(),name:'سارة محمود',phone:'01198765432',address:'الجيزة - 6 أكتوبر - الحي الأول - شارع الكويت',gov:'الجيزة',items:[{name:'درس سهرة أحمر',cat:'Dresses',qty:1,price:520}],productsTotal:520,shippingFee:60,grandTotal:580,pay:'فودافون كاش',status:'جاري التجهيز'},
+    {id:'ORD-DEMO3',date:new Date(Date.now()-1000*60*60*50).toISOString(),name:'ياسمين علي',phone:'01512233445',address:'الإسكندرية - سموحة - لوران - برج الياسمين',gov:'الإسكندرية',items:[{name:'بنطلون قماش واسع',cat:'Trousers / Pants',qty:2,price:290}],productsTotal:580,shippingFee:70,grandTotal:650,pay:'إنستاباي',status:'تم التسليم'},
+  ];
+  localStorage.setItem('magilla_orders', JSON.stringify(demos));
+}
+
+addDemoOrders();
+</script>
+</body>
+</html>
